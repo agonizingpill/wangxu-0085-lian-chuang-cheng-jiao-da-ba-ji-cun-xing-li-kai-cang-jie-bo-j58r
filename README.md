@@ -13,8 +13,8 @@
 3. 09:48 运行过去同仓同件数档的清查用时，看到条件完成概率和预留秒数。
 4. 10:06 中途确认为左仓，四件清查后 10:10 合仓。
 5. 10:55 到 `LAKE-END`，核对同一车号及四枚标签。
-6. 10:57 如漏一件，先补找并重扫。
-7. 10:58 与中途见证不同的终点站员签一次四件交敛。
+6. 10:57 如漏一件，先按已到的三枚实收标签签部分回单，第四件仍挂在原寄存单上。
+7. 10:58 与中途见证不同的终点站员签一次交敛；90 分钟后欠件随同线下一班 `COACH-50` 补到，并回原单再签，重试同一 `terminal_ref` 只回放不重复签。
 
 ## 运行
 
@@ -28,6 +28,8 @@ docker compose exec -T backend python -m scripts.seed_demo
 查 `docker compose port gateway 80`、`GET /health` 和 `GET /openapi.json`。 `POST /auth/login` 传 `username`、`password` 后使用 Bearer Token。演示账户 `admin`、`operator`、`viewer` 的密码分别为 `admin-wangxu-demo`、`operator-wangxu-demo`、`viewer-wangxu-demo`。
 
 查 `GET /coach-trips/BLUE-L18`。 `POST /bag-groups` 建寄存组，再在其子路径 `/timing` 提交时窗估计，`GET /jobs/{id}` 查结果。用 `/bag-groups/{code}/hatch` 与 `/terminal` 登两份独立实证，`GET /bag-groups/{code}` 查案卷。
+
+`POST /bag-groups/{code}/terminal` 支持分批签收：`accepted_tags` 只列本次实到标签，并带 `carrier_plate` 记每件实际承运车号（补件必须走同线车，如晚 90 分钟的 `BLUE-L20 / COACH-50`）。已到件先签、欠件继续挂原单；同一 `terminal_ref` 重试返回 200 回放原回单且不重复签，新回单不得包含已签标签。回单含本次件数 `batch_bag_count`、原单欠件 `outstanding_bags` 和逐件承运车号；案卷的 `terminal_summary`、`terminal_deliveries` 与 `bag_trace` 可查每件去向和最终结果。终点站员仍须与中途开仓见证人不同。
 
 | 技术 | 用处 |
 |---|---|

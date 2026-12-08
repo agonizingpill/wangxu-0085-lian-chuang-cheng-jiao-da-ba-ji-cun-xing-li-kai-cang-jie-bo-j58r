@@ -33,7 +33,10 @@ def dossier(code: str, _actor=Depends(allow())):
     with transaction() as conn:
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         return {"group":bag_manifest.find(conn,code),"manifest_tags":bag_manifest.tags(conn,code),
-                "mid_hatch":hatch_clearance.record(conn,code),"terminal":terminal_receipt.delivery(conn,code)}
+                "mid_hatch":hatch_clearance.record(conn,code),
+                "terminal_summary":terminal_receipt.summary(conn,code),
+                "terminal_deliveries":terminal_receipt.deliveries(conn,code),
+                "bag_trace":terminal_receipt.bag_trace(conn,code)}
 
 
 @router.post("/bag-groups/{code}/timing", status_code=202)
@@ -48,7 +51,7 @@ def hatch(code: str,body: HatchInput,actor=Depends(allow("operator","admin"))):
         return hatch_clearance.open_and_reseal(conn,code,body,actor["username"])
 
 
-@router.post("/bag-groups/{code}/terminal", status_code=201)
+@router.post("/bag-groups/{code}/terminal")
 def terminal(code: str,body: ReceiptInput,actor=Depends(allow("admin","operator"))):
     with transaction() as conn:
         return terminal_receipt.accept(conn,code,body,actor["username"])

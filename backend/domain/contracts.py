@@ -58,4 +58,5 @@ class ReceiptInput(Input):
     stop: Code
     accepted_at: AwareDatetime
     terminal_ref: Code
+    carrier_plate: Code
     accepted_tags: list[Code] = Field(min_length=1, max_length=100)
